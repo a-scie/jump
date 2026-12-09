@@ -10,8 +10,13 @@ BIND_BASE_DIR="$1"
 
 # N.B.: Embedded quotes here force JSON escape processing in Rust deserialization code which
 # requires a String allocation stressing: https://github.com/a-scie/jump/issues/460
-BOUND_DIR_PATH="${BIND_BASE_DIR}/\"dir\""
-BOUND_DIR_JSON_ENCODED="${BIND_BASE_DIR}/\\\"dir\\\""
+if [ "${OS}" = "windows" ]; then
+  BOUND_DIR_PATH="$(cygpath -w "${BIND_BASE_DIR}/dir" | sed -e 's|\\|\\\\|g')"
+  BOUND_DIR_JSON_ENCODED="${BOUND_DIR_PATH}"
+else
+  BOUND_DIR_PATH="${BIND_BASE_DIR}/\"dir\""
+  BOUND_DIR_JSON_ENCODED="${BIND_BASE_DIR}/\\\"dir\\\""
+fi
 
 BOUND_FILE="${BIND_BASE_DIR}/file"
 BOUND_EXISTS="${BIND_BASE_DIR}/exists"
