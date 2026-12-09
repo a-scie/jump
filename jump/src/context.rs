@@ -1,6 +1,7 @@
 // Copyright 2022 Science project contributors.
 // Licensed under the Apache License, Version 2.0 (see LICENSE).
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::ffi::{OsStr, OsString};
@@ -372,8 +373,10 @@ impl Binding {
         if json_env_file.is_file() {
             #[derive(Deserialize)]
             struct Binding<'a> {
-                key: &'a str,
-                value: &'a str,
+                #[serde(borrow)]
+                key: Cow<'a, str>,
+                #[serde(borrow)]
+                value: Cow<'a, str>,
                 brake: Option<Brake>,
             }
             let contents = std::fs::read_to_string(&json_env_file).map_err(|e| {
@@ -392,9 +395,9 @@ impl Binding {
                 if let Some(brake) = binding
                     .brake
                     .as_ref()
-                    .or_else(|| brakes.and_then(|brakes| brakes.get(binding.key)))
+                    .or_else(|| brakes.and_then(|brakes| brakes.get(binding.key.as_ref())))
                 {
-                    self.apply_brake(binding.key, binding.value, brake)?;
+                    self.apply_brake(binding.key.as_ref(), binding.value.as_ref(), brake)?;
                 }
                 env.insert(binding.key.to_string(), binding.value.to_string());
             }
