@@ -1,5 +1,10 @@
 # Release Notes
 
+## 1.13.1
+
+This release fixes a bug deserializing binding brakes written to `SCIE_BINDING_JSON` that use JSON
+string escapes.
+
 ## 1.13.0
 
 This release adds support for scie binding brakes that break and re-bind when a binding's bound
