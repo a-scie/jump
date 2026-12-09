@@ -42,7 +42,7 @@ for bind_json in 0 1; do
   ./brakes && echo "Second run re-created bindings due to missing dir."
 
   echo -e "\n---"
-  rmdir "${BIND_BASE_DIR}/dir"
+  rmdir "${BIND_BASE_DIR}/\"dir\""
   ./brakes && echo "Third run re-created bindings due to missing dir."
 
   echo -e "\n---"
