@@ -5,6 +5,7 @@ use std::cmp::Ordering;
 use std::fmt::{Display, Formatter};
 use std::hash::{Hash, Hasher};
 use std::ops::Deref;
+use std::str::FromStr;
 
 use regex::bytes::Regex;
 
@@ -51,10 +52,10 @@ impl Hash for ComparableRegex {
     }
 }
 
-impl TryFrom<&str> for ComparableRegex {
-    type Error = String;
+impl FromStr for ComparableRegex {
+    type Err = String;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(Self(Regex::new(value).map_err(|e| {
             format!("Failed to parse {value} as a regex: {e}")
         })?))

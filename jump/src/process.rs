@@ -32,9 +32,7 @@ impl TryFrom<(&ConfigEnvVar, Option<String>)> for EnvVar {
             (ConfigEnvVar::Replace(name), Some(value)) => {
                 Ok(Self::Replace((name.to_owned().into(), value.into())))
             }
-            (ConfigEnvVar::Default(name), None) => Ok(Self::RemoveMatching(
-                ComparableRegex::try_from(name.as_str())?,
-            )),
+            (ConfigEnvVar::Default(name), None) => Ok(Self::RemoveMatching(name.parse()?)),
             (ConfigEnvVar::Replace(name), None) => Ok(Self::Remove(name.to_owned().into())),
         }
     }
@@ -197,7 +195,6 @@ mod tests {
 
     use os_str_bytes::OsStrBytes;
 
-    use crate::comparable_regex::ComparableRegex;
     use crate::{EnvVar, EnvVars};
 
     #[ctor::ctor]
@@ -224,7 +221,7 @@ mod tests {
             EnvVars {
                 vars: vec![
                     EnvVar::Replace(("foo".into(), "bar".into())),
-                    EnvVar::RemoveMatching(ComparableRegex::try_from("__DNE__.*").unwrap())
+                    EnvVar::RemoveMatching("__DNE__.*".parse().unwrap())
                 ]
             }
             .to_env_vars(ambient_env.iter().map(|tup| tup.to_owned()), true)
@@ -234,7 +231,7 @@ mod tests {
             EnvVars {
                 vars: vec![
                     EnvVar::Replace(("foo".into(), "bar".into())),
-                    EnvVar::RemoveMatching(ComparableRegex::try_from("__DNE__.*").unwrap())
+                    EnvVar::RemoveMatching("__DNE__.*".parse().unwrap())
                 ]
             }
             .to_env_vars(ambient_env.iter().map(|tup| tup.to_owned()), false)
@@ -287,7 +284,7 @@ mod tests {
             EnvVars {
                 vars: vec![
                     EnvVar::Replace(("foo".into(), "bar".into())),
-                    EnvVar::RemoveMatching(ComparableRegex::try_from("^baz$").unwrap())
+                    EnvVar::RemoveMatching("^baz$".parse().unwrap())
                 ]
             }
             .to_env_vars([("baz".into(), non_utf8.clone())].into_iter(), true),
@@ -303,9 +300,7 @@ mod tests {
         assert_eq!(
             Vec::<(OsString, OsString)>::new(),
             EnvVars {
-                vars: vec![EnvVar::RemoveMatching(
-                    ComparableRegex::try_from(re.as_str()).unwrap()
-                )]
+                vars: vec![EnvVar::RemoveMatching(re.parse().unwrap())]
             }
             .to_env_vars([(non_utf8.clone(), "baz".into())].into_iter(), true),
             "Expected removal of an env var with a non-utf8 name to succeed."
@@ -317,7 +312,7 @@ mod tests {
         let vars = vec![
             EnvVar::Default(("PEX_FOO".into(), "bar".into())),
             EnvVar::Replace(("PEX_ROOT".into(), "42".into())),
-            EnvVar::RemoveMatching(ComparableRegex::try_from("PEX_.*").unwrap()),
+            EnvVar::RemoveMatching("PEX_.*".parse().unwrap()),
         ];
         let env_vars = EnvVars { vars }.to_env_vars(
             [
